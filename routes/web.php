@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CarrierController;
+use App\Http\Controllers\LocationController;
+use App\Http\Controllers\ShipmentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,4 +34,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
+
+    // Shipments Resource (Server-side authorization enforced via ShipmentPolicy)
+    Route::resource('shipments', ShipmentController::class);
+
+    // Logistics Master Data (Carriers & Locations)
+    Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');
+    Route::get('/locations', [LocationController::class, 'index'])->name('locations.index');
 });

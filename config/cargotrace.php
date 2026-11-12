@@ -34,3 +34,4 @@ return [
         'open_meteo_base_url' => 'https://api.open-meteo.com/v1/forecast',
     ],
 ];
+

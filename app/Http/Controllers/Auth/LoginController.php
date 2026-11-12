@@ -55,3 +55,4 @@ class LoginController extends Controller
         return redirect()->route('login')->with('status', 'You have been successfully logged out.');
     }
 }
+

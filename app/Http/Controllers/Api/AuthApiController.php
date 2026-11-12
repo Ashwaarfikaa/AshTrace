@@ -138,3 +138,4 @@ class AuthApiController extends Controller
         ], 200);
     }
 }
+

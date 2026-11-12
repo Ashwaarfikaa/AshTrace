@@ -44,3 +44,4 @@ class RegisterController extends Controller
         return redirect()->route('dashboard')->with('status', 'Registration successful! Welcome to CargoTrace.');
     }
 }
+

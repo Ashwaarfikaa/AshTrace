@@ -42,25 +42,16 @@
                         </a>
 
                         @auth
-                            @if(Auth::user()->canManageOperations())
-                                <a href="#" class="px-3 py-1.5 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
-                                    Shipments
-                                </a>
-                                <a href="#" class="px-3 py-1.5 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
-                                    Exceptions
-                                </a>
-                            @else
-                                <a href="#" class="px-3 py-1.5 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
-                                    My Shipments
-                                </a>
-                            @endif
+                            <a href="{{ route('shipments.index') }}" class="px-3 py-1.5 rounded-md text-sm font-medium {{ request()->routeIs('shipments.*') ? 'bg-slate-800 text-sky-400 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }} transition">
+                                {{ Auth::user()->isCustomer() ? 'My Shipments' : 'Shipments' }}
+                            </a>
 
-                            @if(Auth::user()->isAdmin())
-                                <a href="#" class="px-3 py-1.5 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
-                                    Master Data
+                            @if(Auth::user()->canManageOperations())
+                                <a href="{{ route('carriers.index') }}" class="px-3 py-1.5 rounded-md text-sm font-medium {{ request()->routeIs('carriers.*') ? 'bg-slate-800 text-sky-400 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }} transition">
+                                    Carriers
                                 </a>
-                                <a href="#" class="px-3 py-1.5 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition">
-                                    Audit Logs
+                                <a href="{{ route('locations.index') }}" class="px-3 py-1.5 rounded-md text-sm font-medium {{ request()->routeIs('locations.*') ? 'bg-slate-800 text-sky-400 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }} transition">
+                                    Hubs & Ports
                                 </a>
                             @endif
                         @endauth
@@ -160,3 +151,4 @@
     @stack('scripts')
 </body>
 </html>
+
