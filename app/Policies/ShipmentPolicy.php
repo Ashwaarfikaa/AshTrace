@@ -4,15 +4,11 @@ namespace App\Policies;
 
 use App\Models\Shipment;
 use App\Models\User;
-use Illuminate\Auth\Access\HandlesAuthorization;
 
 class ShipmentPolicy
 {
-    use HandlesAuthorization;
-
     /**
-     * Determine whether the user can view the list of shipments.
-     * All authenticated users can view their authorized shipment index.
+     * Every authenticated user may open the list; the query itself is scoped with Shipment::forUser().
      */
     public function viewAny(User $user): bool
     {
@@ -20,11 +16,7 @@ class ShipmentPolicy
     }
 
     /**
-     * Determine whether the user can view the specific shipment details.
-     * Business Rule:
-     * - Admin and Operator can view any shipment.
-     * - Customer CAN ONLY VIEW IF they are the owner ($shipment->customer_id === $user->id).
-     * - Any customer attempting to view another customer's shipment MUST RECEIVE 403 FORBIDDEN.
+     * Admin/Operator: any shipment. Customer: only shipments they own (otherwise HTTP 403).
      */
     public function view(User $user, Shipment $shipment): bool
     {
@@ -35,28 +27,37 @@ class ShipmentPolicy
         return $shipment->customer_id === $user->id;
     }
 
-    /**
-     * Determine whether the user can create shipments.
-     * Only Admin and Operator may book/dispatch shipments.
-     */
+    /** Only Admin and Operator may book shipments. */
     public function create(User $user): bool
     {
         return $user->canManageOperations();
     }
 
     /**
-     * Determine whether the user can update the shipment.
-     * Only Admin and Operator can update shipment data.
+     * Admin and Operator may edit, record tracking events and raise exceptions,
+     * but only while the shipment is still active (DELIVERED / CANCELLED are locked).
      */
     public function update(User $user, Shipment $shipment): bool
     {
-        return $user->canManageOperations();
+        return $user->canManageOperations() && ! $shipment->current_status->isTerminal();
+    }
+
+    /** Cancelling follows the same permission as editing (service additionally enforces CREATED/BOOKED). */
+    public function cancel(User $user, Shipment $shipment): bool
+    {
+        return $this->update($user, $shipment);
     }
 
     /**
-     * Determine whether the user can delete the shipment.
-     * Admin only, and restricted to CREATED or CANCELLED status.
+     * Exceptions may also be raised on a delivered shipment (e.g. damage found at delivery),
+     * so this ability only blocks cancelled shipments.
      */
+    public function manageExceptions(User $user, Shipment $shipment): bool
+    {
+        return $user->canManageOperations() && $shipment->current_status !== \App\Enums\ShipmentStatus::CANCELLED;
+    }
+
+    /** Only administrators delete (service restricts to CREATED / CANCELLED, soft delete). */
     public function delete(User $user, Shipment $shipment): bool
     {
         return $user->isAdmin();

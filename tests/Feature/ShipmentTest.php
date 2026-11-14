@@ -229,3 +229,4 @@ class ShipmentTest extends TestCase
             ->assertJsonPath('data.status.code', 'CREATED');
     }
 }
+

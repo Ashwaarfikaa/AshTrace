@@ -25,3 +25,4 @@ class LocationFactory extends Factory
         ];
     }
 }
+

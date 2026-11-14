@@ -39,3 +39,4 @@ class ShipmentFactory extends Factory
         ];
     }
 }
+

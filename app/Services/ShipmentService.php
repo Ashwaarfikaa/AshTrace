@@ -10,91 +10,101 @@ use Illuminate\Validation\ValidationException;
 
 class ShipmentService
 {
+    public function __construct(
+        protected TrackingService $tracking,
+        protected EtaService $eta,
+        protected AuditLogger $audit,
+    ) {}
+
     /**
-     * Generate a unique sequential shipment tracking number (e.g. CT-2026-000101).
+     * Generate the next sequential shipment number (e.g. CT-2026-000101).
+     * Must run inside a transaction: the row lock prevents two concurrent bookings from getting the same number.
      */
     public function generateShipmentNumber(): string
     {
-        $year = date('Y');
-        $prefix = "CT-{$year}-";
+        $prefix = 'CT-'.date('Y').'-';
 
-        // Lock latest record to prevent race conditions during concurrent booking
-        $lastShipment = Shipment::where('shipment_number', 'LIKE', "{$prefix}%")
-            ->orderBy('id', 'desc')
+        $last = Shipment::withTrashed()
+            ->where('shipment_number', 'LIKE', "{$prefix}%")
+            ->orderByDesc('id')
             ->lockForUpdate()
             ->first();
 
-        if ($lastShipment) {
-            $lastSequence = (int) substr($lastShipment->shipment_number, -6);
-            $nextSequence = $lastSequence + 1;
-        } else {
-            $nextSequence = 101; // Start cleanly at 000101 for professional demonstration
-        }
+        $next = $last ? ((int) substr($last->shipment_number, -6)) + 1 : 101;
 
-        return sprintf('%s%06d', $prefix, $nextSequence);
+        return sprintf('%s%06d', $prefix, $next);
     }
 
     /**
-     * Create a new shipment and its associated cargo items inside a DB Transaction.
-     *
-     * @param  array  $data Validated shipment payload
-     * @param  User   $creator User creating the record (Operator or Admin)
+     * Create a shipment, its cargo items and the first timeline event in one transaction.
      */
     public function createShipment(array $data, User $creator): Shipment
     {
         return DB::transaction(function () use ($data, $creator) {
-            $shipmentNumber = $this->generateShipmentNumber();
-
-            // Calculate aggregated weight from cargo items if items are provided
-            $itemsData = $data['items'] ?? [];
+            $items = $data['items'] ?? [];
             $totalWeight = $data['total_weight_kg'] ?? 0;
-            if (! empty($itemsData) && empty($data['total_weight_kg'])) {
-                $totalWeight = array_sum(array_map(fn ($item) => (float) ($item['weight_kg'] ?? 0), $itemsData));
+            if (! empty($items) && empty($data['total_weight_kg'])) {
+                $totalWeight = array_sum(array_map(fn ($i) => (float) ($i['weight_kg'] ?? 0), $items));
             }
 
             $shipment = Shipment::create([
-                'shipment_number' => $shipmentNumber,
+                'shipment_number' => $this->generateShipmentNumber(),
                 'customer_id' => $data['customer_id'],
                 'carrier_id' => $data['carrier_id'],
                 'origin_id' => $data['origin_id'],
                 'destination_id' => $data['destination_id'],
-                'current_location_id' => $data['origin_id'], // Initial position at origin
+                'current_location_id' => $data['origin_id'],
                 'cargo_type' => $data['cargo_type'],
                 'transport_mode' => $data['transport_mode'] ?? 'SEA',
                 'total_weight_kg' => $totalWeight,
-                'total_volume_cbm' => $data['total_volume_cbm'] ?? 0.00,
+                'total_volume_cbm' => $data['total_volume_cbm'] ?? 0,
                 'expected_departure' => $data['expected_departure'],
                 'expected_arrival' => $data['expected_arrival'],
                 'current_status' => ShipmentStatus::CREATED,
                 'is_delayed' => false,
                 'delay_hours' => 0,
-                'delay_severity' => 'NONE',
                 'notes' => $data['notes'] ?? null,
             ]);
 
-            // Create individual cargo items
-            if (! empty($itemsData)) {
-                foreach ($itemsData as $item) {
-                    $shipment->items()->create([
-                        'description' => $item['description'],
-                        'hs_code' => $item['hs_code'] ?? null,
-                        'quantity' => $item['quantity'] ?? 1,
-                        'weight_kg' => $item['weight_kg'] ?? 0.00,
-                        'package_type' => $item['package_type'] ?? 'PALLET',
-                    ]);
-                }
+            foreach ($items as $item) {
+                $shipment->items()->create([
+                    'description' => $item['description'],
+                    'hs_code' => $item['hs_code'] ?? null,
+                    'quantity' => $item['quantity'] ?? 1,
+                    'weight_kg' => $item['weight_kg'] ?? 0,
+                    'package_type' => $item['package_type'] ?? 'PALLET',
+                ]);
             }
+
+            $shipment->load(['origin', 'destination']);
+            $this->tracking->recordCreation($shipment, $creator);
+            $this->eta->refresh($shipment);
+
+            $this->audit->log(
+                'shipment.created',
+                $shipment,
+                "Shipment {$shipment->shipment_number} created.",
+                [],
+                ['shipment_number' => $shipment->shipment_number, 'customer_id' => $shipment->customer_id, 'carrier_id' => $shipment->carrier_id],
+                $creator,
+            );
 
             return $shipment->load(['customer', 'carrier', 'origin', 'destination', 'items']);
         });
     }
 
     /**
-     * Update shipment details (administrative or operational revisions).
+     * Update commercial/schedule data. Delivered or cancelled shipments are locked.
      */
-    public function updateShipment(Shipment $shipment, array $data): Shipment
+    public function updateShipment(Shipment $shipment, array $data, ?User $actor = null): Shipment
     {
-        return DB::transaction(function () use ($shipment, $data) {
+        if ($shipment->current_status->isTerminal()) {
+            throw ValidationException::withMessages([
+                'status' => "Shipment {$shipment->shipment_number} is {$shipment->current_status->value} and can no longer be edited.",
+            ]);
+        }
+
+        return DB::transaction(function () use ($shipment, $data, $actor) {
             $shipment->update([
                 'carrier_id' => $data['carrier_id'] ?? $shipment->carrier_id,
                 'cargo_type' => $data['cargo_type'] ?? $shipment->cargo_type,
@@ -106,26 +116,36 @@ class ShipmentService
                 'notes' => array_key_exists('notes', $data) ? $data['notes'] : $shipment->notes,
             ]);
 
+            $this->audit->logChanges('shipment.updated', $shipment, "Shipment {$shipment->shipment_number} updated.", $actor);
+
+            // Schedule changes move the delay baseline.
+            $this->eta->refresh($shipment);
+
             return $shipment;
         });
     }
 
     /**
-     * Cancel an active shipment.
-     * Business rule: Cancellation is only permitted from CREATED or BOOKED status.
+     * Cancel a shipment (only CREATED or BOOKED). Recorded on the timeline like any other status change.
      */
-    public function cancelShipment(Shipment $shipment, string $reason): Shipment
+    public function cancelShipment(Shipment $shipment, string $reason, User $actor): Shipment
     {
-        if (! $shipment->canTransitionTo(ShipmentStatus::CANCELLED)) {
+        if (! $shipment->current_status->canTransitionTo(ShipmentStatus::CANCELLED)) {
             throw ValidationException::withMessages([
-                'status' => "Cannot cancel shipment {$shipment->shipment_number}. Terminal or in-transit shipments cannot be cancelled.",
+                'status' => "Cannot cancel shipment {$shipment->shipment_number}: cargo that is {$shipment->current_status->value} cannot be cancelled.",
             ]);
         }
 
-        return DB::transaction(function () use ($shipment, $reason) {
+        return DB::transaction(function () use ($shipment, $reason, $actor) {
+            $this->tracking->addTrackingEvent($shipment, [
+                'status' => ShipmentStatus::CANCELLED,
+                'event_timestamp' => now(),
+                'description' => "Shipment cancelled: {$reason}",
+            ], $actor);
+
+            $shipment->refresh();
             $shipment->update([
-                'current_status' => ShipmentStatus::CANCELLED,
-                'notes' => trim(($shipment->notes ? $shipment->notes."\n" : '')."Cancellation Reason: {$reason}"),
+                'notes' => trim(($shipment->notes ? $shipment->notes."\n" : '')."Cancellation reason: {$reason}"),
             ]);
 
             return $shipment;
@@ -133,10 +153,10 @@ class ShipmentService
     }
 
     /**
-     * Delete a shipment.
-     * Business rule: Only drafts (CREATED) or CANCELLED shipments can be permanently deleted.
+     * Soft-delete a shipment. Only drafts (CREATED) or CANCELLED shipments may be removed;
+     * the tracking history stays in the database for traceability.
      */
-    public function deleteShipment(Shipment $shipment): bool
+    public function deleteShipment(Shipment $shipment, ?User $actor = null): bool
     {
         if (! in_array($shipment->current_status, [ShipmentStatus::CREATED, ShipmentStatus::CANCELLED], true)) {
             throw ValidationException::withMessages([
@@ -144,6 +164,10 @@ class ShipmentService
             ]);
         }
 
-        return (bool) $shipment->delete();
+        return DB::transaction(function () use ($shipment, $actor) {
+            $this->audit->log('shipment.deleted', $shipment, "Shipment {$shipment->shipment_number} deleted.", ['current_status' => $shipment->current_status->value], [], $actor);
+
+            return (bool) $shipment->delete();
+        });
     }
 }

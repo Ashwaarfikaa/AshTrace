@@ -83,3 +83,4 @@ class CarrierSeeder extends Seeder
         }
     }
 }
+

@@ -16,7 +16,7 @@ class AuthTest extends TestCase
         $response = $this->get('/login');
 
         $response->assertStatus(200);
-        $response->assertSee('Sign in to CargoTrace');
+        $response->assertSee('Sign in to '.config('cargotrace.brand'));
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void
@@ -72,7 +72,7 @@ class AuthTest extends TestCase
     public function test_customer_can_register_via_web(): void
     {
         $response = $this->post('/register', [
-            'name' => 'Adinda Riskiani',
+            'name' => 'Wawa',
             'email' => 'adinda@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',

@@ -42,7 +42,8 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $credentials = $this->only('email', 'password');
+        // Deactivated accounts can never sign in.
+        $credentials = $this->only('email', 'password') + ['is_active' => true];
         $remember = $this->boolean('remember');
 
         if (! Auth::attempt($credentials, $remember)) {

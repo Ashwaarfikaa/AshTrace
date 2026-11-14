@@ -79,11 +79,12 @@ class ShipmentResource extends JsonResource
                 'expected_arrival' => $this->expected_arrival?->toIso8601String(),
                 'actual_departure' => $this->actual_departure?->toIso8601String(),
                 'actual_arrival' => $this->actual_arrival?->toIso8601String(),
+                'estimated_arrival' => $this->estimated_arrival?->toIso8601String(),
             ],
             'delay' => [
                 'is_delayed' => (bool) $this->is_delayed,
                 'delay_hours' => $this->delay_hours,
-                'severity' => $this->delay_severity,
+                'severity' => $this->delay_severity->value,
                 'reason' => $this->delay_reason,
             ],
             'items' => $this->whenLoaded('items', function () {
@@ -102,3 +103,4 @@ class ShipmentResource extends JsonResource
         ];
     }
 }
+

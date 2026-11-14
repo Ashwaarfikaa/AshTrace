@@ -4,20 +4,18 @@ namespace App\Policies;
 
 use App\Models\Carrier;
 use App\Models\User;
-use Illuminate\Auth\Access\HandlesAuthorization;
 
 class CarrierPolicy
 {
-    use HandlesAuthorization;
-
+    /** Master data is visible to staff only; customers have no use for it. */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->canManageOperations();
     }
 
-    public function view(User $user, Carrier $carrier): bool
+    public function view(User $user, Carrier $model): bool
     {
-        return true;
+        return $user->canManageOperations();
     }
 
     public function create(User $user): bool
@@ -25,12 +23,12 @@ class CarrierPolicy
         return $user->isAdmin();
     }
 
-    public function update(User $user, Carrier $carrier): bool
+    public function update(User $user, Carrier $model): bool
     {
         return $user->isAdmin();
     }
 
-    public function delete(User $user, Carrier $carrier): bool
+    public function delete(User $user, Carrier $model): bool
     {
         return $user->isAdmin();
     }

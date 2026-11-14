@@ -1,6 +1,10 @@
 <?php
 
 return [
+    // Display name shown in the UI (change with CARGOTRACE_BRAND in .env). The project itself is still "CargoTrace".
+    'brand' => env('CARGOTRACE_BRAND', 'AshTrace'),
+    'brand_initials' => strtoupper(substr(env('CARGOTRACE_BRAND', 'AshTrace'), 0, 2)),
+
     /*
     |--------------------------------------------------------------------------
     | CargoTrace Group & Threshold Configuration
@@ -8,8 +12,8 @@ return [
     |
     | These values represent group-specific scenario parameters required for
     | the Web Programming 2 final project. They can be altered in .env or
-    | overridden at runtime from the system_settings database table during
-    | live code ownership interviews.
+    | overridden at runtime by an administrator on the Settings page
+    | (system_settings table), e.g. during the live code ownership interview.
     |
     */
 
@@ -30,8 +34,15 @@ return [
     'main_kpi' => env('CARGOTRACE_MAIN_KPI', 'on_time_delivery_rate'),
 
     'external_apis' => [
+        // Nominatim requires an identifying User-Agent (usage policy). No API key needed.
         'nominatim_user_agent' => env('NOMINATIM_USER_AGENT', 'CargoTrace-UniversityProject/1.0'),
-        'open_meteo_base_url' => 'https://api.open-meteo.com/v1/forecast',
+        'nominatim_url' => env('NOMINATIM_URL', 'https://nominatim.openstreetmap.org/search'),
+        'open_meteo_base_url' => env('OPEN_METEO_URL', 'https://api.open-meteo.com/v1/forecast'),
+    ],
+
+    'notifications' => [
+        // Advanced feature: also e-mail alerts (set MAIL_* in .env). In-app notifications are always on.
+        'mail' => (bool) env('CARGOTRACE_MAIL_NOTIFICATIONS', false),
     ],
 ];
 

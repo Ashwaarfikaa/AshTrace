@@ -65,3 +65,4 @@ class Location extends Model
         return "{$this->name} ({$this->code}) — {$this->city}, {$this->country_code}";
     }
 }
+

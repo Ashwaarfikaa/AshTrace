@@ -191,3 +191,4 @@ class LocationSeeder extends Seeder
         }
     }
 }
+

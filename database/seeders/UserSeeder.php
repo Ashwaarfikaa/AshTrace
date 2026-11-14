@@ -20,11 +20,12 @@ class UserSeeder extends Seeder
         User::firstOrCreate(
             ['email' => 'admin@cargotrace.test'],
             [
-                'name' => 'Adinda Riskiani (Admin)',
+                'name' => 'Wawa',
                 'password' => $defaultPassword,
+                'is_active' => true,
                 'role' => UserRole::ADMIN,
                 'phone' => '+62-811-9988-771',
-                'company_name' => 'CargoTrace Global Operations HQ',
+                'company_name' => 'AshTrace Global Operations HQ',
             ]
         );
 
@@ -34,6 +35,7 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Budi Santoso (SEA Dispatcher)',
                 'password' => $defaultPassword,
+                'is_active' => true,
                 'role' => UserRole::OPERATOR,
                 'phone' => '+62-812-3344-556',
                 'company_name' => 'CargoTrace Hub Tanjung Priok',
@@ -45,6 +47,7 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Jan Van Der Meer (EUR Operations)',
                 'password' => $defaultPassword,
+                'is_active' => true,
                 'role' => UserRole::OPERATOR,
                 'phone' => '+31-10-4455-889',
                 'company_name' => 'CargoTrace Hub Rotterdam',
@@ -57,6 +60,7 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Alexander Wong',
                 'password' => $defaultPassword,
+                'is_active' => true,
                 'role' => UserRole::CUSTOMER,
                 'phone' => '+65-6789-0123',
                 'company_name' => 'Wong Electronics International Pte Ltd',
@@ -68,6 +72,7 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Greta Schmidt',
                 'password' => $defaultPassword,
+                'is_active' => true,
                 'role' => UserRole::CUSTOMER,
                 'phone' => '+49-40-7788-990',
                 'company_name' => 'Schmidt Automobilteile GmbH',
@@ -79,6 +84,7 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Siti Rahmawati',
                 'password' => $defaultPassword,
+                'is_active' => true,
                 'role' => UserRole::CUSTOMER,
                 'phone' => '+62-813-7766-554',
                 'company_name' => 'PT Nusantara Agro Ekspor',

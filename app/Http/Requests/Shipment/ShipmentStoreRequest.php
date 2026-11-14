@@ -4,6 +4,7 @@ namespace App\Http\Requests\Shipment;
 
 use App\Models\Shipment;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ShipmentStoreRequest extends FormRequest
 {
@@ -23,10 +24,11 @@ class ShipmentStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'customer_id' => ['required', 'exists:users,id'],
-            'carrier_id' => ['required', 'exists:carriers,id'],
-            'origin_id' => ['required', 'exists:locations,id'],
-            'destination_id' => ['required', 'exists:locations,id', 'different:origin_id'],
+            // Only real customer accounts can own a shipment (prevents assigning cargo to staff/inactive users).
+            'customer_id' => ['required', Rule::exists('users', 'id')->where('role', 'CUSTOMER')->where('is_active', true)],
+            'carrier_id' => ['required', Rule::exists('carriers', 'id')->where('is_active', true)],
+            'origin_id' => ['required', Rule::exists('locations', 'id')->where('is_active', true)],
+            'destination_id' => ['required', Rule::exists('locations', 'id')->where('is_active', true), 'different:origin_id'],
             'cargo_type' => ['required', 'string', 'max:100'],
             'transport_mode' => ['required', 'in:SEA,AIR,ROAD'],
             'total_weight_kg' => ['nullable', 'numeric', 'min:0'],
@@ -56,3 +58,4 @@ class ShipmentStoreRequest extends FormRequest
         ];
     }
 }
+

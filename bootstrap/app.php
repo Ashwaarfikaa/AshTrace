@@ -1,10 +1,15 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\SecurityHeaders;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -17,40 +22,67 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
+            'active' => EnsureUserIsActive::class,
         ]);
+
+        $middleware->append(SecurityHeaders::class);
+
+        // Behind a reverse proxy / load balancer (VPS, Docker, PaaS) set TRUSTED_PROXIES=* so HTTPS and client IPs are detected.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // Standardize API exception responses without leaking server stack trace
+        // One consistent JSON error envelope for the API, never leaking class names, SQL or stack traces:
+        //   { "success": false, "message": "...", "errors": { field: [..] } }   (errors only for 422)
         $exceptions->render(function (\Throwable $e, Request $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
-                $status = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
+            if (! ($request->is('api/*') || $request->expectsJson())) {
+                return null; // web requests use Laravel's normal error pages
+            }
 
-                // Validation exceptions are handled automatically by Laravel (422)
-                if ($e instanceof \Illuminate\Validation\ValidationException) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'The given data was invalid.',
-                        'errors' => $e->errors(),
-                    ], 422);
-                }
-
-                if ($e instanceof \Illuminate\Auth\AuthenticationException) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Unauthenticated. Access token is missing or invalid.',
-                    ], 401);
-                }
-
+            if ($e instanceof ValidationException) {
                 return response()->json([
                     'success' => false,
-                    'message' => $status === 500 && ! config('app.debug')
-                        ? 'Internal server error occurred.'
-                        : $e->getMessage(),
-                ], $status);
+                    'message' => 'The given data was invalid.',
+                    'errors' => $e->errors(),
+                ], 422);
             }
+
+            if ($e instanceof AuthenticationException) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthenticated. Access token is missing or invalid.',
+                ], 401);
+            }
+
+            if ($e instanceof AuthorizationException) {
+                return response()->json(['success' => false, 'message' => 'You are not allowed to perform this action.'], 403);
+            }
+
+            $status = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
+
+            $message = match (true) {
+                $status === 404 => 'Resource not found.',
+                $status === 403 => 'You are not allowed to perform this action.',
+                $status === 405 => 'HTTP method not allowed for this endpoint.',
+                $status === 429 => 'Too many requests. Please slow down.',
+                $status >= 500 => 'Internal server error.',
+                default => $e->getMessage() ?: 'Request could not be processed.',
+            };
+
+            $response = response()->json(['success' => false, 'message' => $message], $status);
+
+            // Keep Retry-After etc. for throttling responses
+            if ($e instanceof HttpExceptionInterface) {
+                foreach ($e->getHeaders() as $name => $value) {
+                    $response->headers->set($name, $value);
+                }
+            }
+
+            return $response;
         });
     })->create();
