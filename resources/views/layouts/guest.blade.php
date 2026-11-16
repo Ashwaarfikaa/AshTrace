@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-900">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-sky-100">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'CargoTrace') }} - @yield('title', 'Logistics Portal')</title>
+    <title>{{ config('app.name', 'AshTrace') }} - @yield('title', 'Logistics Portal')</title>
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,21 +14,19 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full flex flex-col font-sans antialiased bg-gradient-to-br from-slate-950 via-[#0B192C] to-slate-900 text-slate-100">
+<body class="h-full flex flex-col font-sans antialiased bg-gradient-to-br from-sky-100 via-blue-50 to-sky-200 text-slate-800">
     <!-- Clean Minimalist Header -->
     <header class="p-6">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
-                <div class="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center text-white font-black tracking-wider text-lg shadow-sm group-hover:bg-sky-400 transition">
-                    CT
-                </div>
+                <div class="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center text-white font-black tracking-wider text-lg shadow-sm group-hover:bg-sky-400 transition">{{ config('cargotrace.brand_initials') }}</div>
                 <div class="flex flex-col">
-                    <span class="font-bold tracking-tight text-lg text-white leading-tight">CargoTrace</span>
-                    <span class="text-[10px] text-sky-400 font-medium uppercase tracking-widest leading-none">Global Visibility</span>
+                    <span class="font-bold tracking-tight text-lg text-slate-800 leading-tight">{{ config('cargotrace.brand') }}</span>
+                    <span class="text-[10px] text-sky-500 font-medium uppercase tracking-widest leading-none">Global Visibility</span>
                 </div>
             </a>
 
-            <a href="{{ route('home') }}" class="text-sm font-medium text-slate-300 hover:text-white flex items-center gap-1 transition">
+            <a href="{{ route('home') }}" class="text-sm font-medium text-slate-600 hover:text-sky-700 flex items-center gap-1 transition">
                 <span>&larr; Back to Home</span>
             </a>
         </div>
@@ -41,7 +39,7 @@
 
     <!-- Simple Footer -->
     <footer class="p-6 text-center text-xs text-slate-500">
-        CargoTrace Global Logistics Platform &copy; {{ date('Y') }} &bull; Web Programming 2 Portfolio
+        {{ config('cargotrace.brand') }} Global Logistics Platform &copy; {{ date('Y') }} &bull; Web Programming 2 Portfolio
     </footer>
 
     @stack('scripts')

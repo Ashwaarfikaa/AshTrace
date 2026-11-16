@@ -81,17 +81,67 @@
                 </div>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Origin</label>
+                    <select name="origin_id" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs bg-white">
+                        <option value="">Any origin</option>
+                        @foreach($locations as $loc)
+                            <option value="{{ $loc->id }}" {{ (string) request('origin_id') === (string) $loc->id ? 'selected' : '' }}>{{ $loc->city }} ({{ $loc->code }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Destination</label>
+                    <select name="destination_id" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs bg-white">
+                        <option value="">Any destination</option>
+                        @foreach($locations as $loc)
+                            <option value="{{ $loc->id }}" {{ (string) request('destination_id') === (string) $loc->id ? 'selected' : '' }}>{{ $loc->city }} ({{ $loc->code }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Departure from</label>
+                    <input type="date" name="date_from" value="{{ request('date_from') }}" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Departure to</label>
+                    <input type="date" name="date_to" value="{{ request('date_to') }}" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs">
+                    @error('date_to')<p class="text-[11px] text-red-600 mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Sort by</label>
+                    <select name="sort" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs bg-white">
+                        <option value="">Newest first</option>
+                        @foreach(['expected_arrival' => 'Expected arrival', 'estimated_arrival' => 'Estimated arrival (ETA)', 'delay_hours' => 'Delay hours', 'expected_departure' => 'Expected departure', 'shipment_number' => 'Shipment number', 'current_status' => 'Status'] as $col => $label)
+                            <option value="{{ $col }}" {{ request('sort') === $col ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Direction</label>
+                    <select name="direction" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs bg-white">
+                        <option value="asc" {{ request('direction', 'asc') === 'asc' ? 'selected' : '' }}>Ascending</option>
+                        <option value="desc" {{ request('direction') === 'desc' ? 'selected' : '' }}>Descending</option>
+                    </select>
+                </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-600">
+                <input type="checkbox" name="has_exception" value="1" {{ request('has_exception') ? 'checked' : '' }} class="rounded border-slate-300">
+                Only shipments with an open exception
+            </label>
+
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
                 <span class="text-slate-500">
                     Showing <strong class="text-slate-700">{{ $shipments->total() }}</strong> total matching records
                 </span>
                 <div class="flex items-center gap-2">
-                    @if(request()->hasAny(['search', 'status', 'carrier_id', 'delayed']))
+                    @if(request()->hasAny(['search', 'status', 'carrier_id', 'delayed', 'origin_id', 'destination_id', 'date_from', 'date_to', 'sort', 'has_exception']))
                         <a href="{{ route('shipments.index') }}" class="px-3 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg bg-slate-100 hover:bg-slate-200 transition">
                             Clear Filters
                         </a>
                     @endif
-                    <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#0B192C] hover:bg-slate-800 text-white font-medium shadow-sm transition">
+                    <button type="submit" class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-medium shadow-sm transition">
                         Apply Filters
                     </button>
                 </div>
@@ -168,7 +218,7 @@
                                     @if($s->is_delayed)
                                         <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 mt-0.5">
                                             <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
-                                            <span>+{{ $s->delay_hours }}h Delayed ({{ $s->delay_severity }})</span>
+                                            <span>+{{ $s->delay_hours }}h Delayed ({{ $s->delay_severity->value }})</span>
                                         </span>
                                     @else
                                         <span class="text-[10px] text-emerald-600 font-medium">On Schedule</span>
@@ -227,3 +277,4 @@
     </div>
 </div>
 @endsection
+

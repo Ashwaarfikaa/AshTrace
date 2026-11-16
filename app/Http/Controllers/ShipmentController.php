@@ -5,66 +5,67 @@ namespace App\Http\Controllers;
 use App\Enums\ShipmentStatus;
 use App\Enums\TransportMode;
 use App\Enums\UserRole;
+use App\Http\Requests\Shipment\CancelShipmentRequest;
 use App\Http\Requests\Shipment\ShipmentStoreRequest;
 use App\Http\Requests\Shipment\ShipmentUpdateRequest;
 use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\Shipment;
 use App\Models\User;
+use App\Services\EtaService;
 use App\Services\ShipmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ShipmentController extends Controller
 {
     public function __construct(
-        protected ShipmentService $shipmentService
+        protected ShipmentService $shipmentService,
+        protected EtaService $eta,
     ) {}
 
     /**
-     * Display a listing of shipments with server-side filtering and pagination.
+     * Shipment list: server-side search, filters, sorting and pagination.
      */
     public function index(Request $request): View
     {
-        // 1. Authorize access
         $this->authorize('viewAny', Shipment::class);
 
-        // 2. Build scoped query (Customer only sees owned; Operator/Admin sees all)
+        $request->validate([
+            'date_from' => ['nullable', 'date'],
+            'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+        ]);
+
         $shipments = Shipment::query()
-            ->forUser($request->user())
+            ->forUser($request->user())          // customers only ever see their own rows
             ->filter($request->all())
             ->with(['customer', 'carrier', 'origin', 'destination'])
-            ->latest('id')
             ->paginate(10)
             ->withQueryString();
 
-        // 3. Dropdown filter datasets
-        $carriers = Carrier::where('is_active', true)->orderBy('name')->get();
-        $statuses = ShipmentStatus::cases();
-        $modes = TransportMode::cases();
-
-        return view('shipments.index', compact('shipments', 'carriers', 'statuses', 'modes'));
+        return view('shipments.index', [
+            'shipments' => $shipments,
+            'carriers' => Carrier::where('is_active', true)->orderBy('name')->get(),
+            'locations' => Location::where('is_active', true)->orderBy('name')->get(),
+            'statuses' => ShipmentStatus::cases(),
+            'modes' => TransportMode::cases(),
+        ]);
     }
 
-    /**
-     * Show the form for creating a new shipment.
-     */
     public function create(): View
     {
         $this->authorize('create', Shipment::class);
 
-        $customers = User::where('role', UserRole::CUSTOMER)->orderBy('name')->get();
-        $carriers = Carrier::where('is_active', true)->orderBy('name')->get();
-        $locations = Location::where('is_active', true)->orderBy('name')->get();
-        $modes = TransportMode::cases();
-
-        return view('shipments.create', compact('customers', 'carriers', 'locations', 'modes'));
+        return view('shipments.create', [
+            'customers' => User::where('role', UserRole::CUSTOMER)->where('is_active', true)->orderBy('name')->get(),
+            'carriers' => Carrier::where('is_active', true)->orderBy('name')->get(),
+            'locations' => Location::where('is_active', true)->orderBy('name')->get(),
+            'modes' => TransportMode::cases(),
+        ]);
     }
 
-    /**
-     * Store a newly created shipment in storage.
-     */
     public function store(ShipmentStoreRequest $request): RedirectResponse
     {
         $shipment = $this->shipmentService->createShipment($request->validated(), $request->user());
@@ -74,63 +75,69 @@ class ShipmentController extends Controller
             ->with('status', "Shipment #{$shipment->shipment_number} has been created successfully!");
     }
 
-    /**
-     * Display the specified shipment.
-     */
     public function show(Shipment $shipment): View
     {
-        // Strict server-side policy check (403 if unauthorized)
-        $this->authorize('view', $shipment);
+        $this->authorize('view', $shipment); // 403 for another customer's shipment
 
         $shipment->load([
-            'customer',
-            'carrier',
-            'origin',
-            'destination',
-            'currentLocation',
-            'items',
+            'customer', 'carrier', 'origin', 'destination', 'currentLocation', 'items',
+            'trackingEvents.location', 'trackingEvents.creator',
+            'exceptions.reporter', 'exceptions.resolver',
         ]);
 
-        return view('shipments.show', compact('shipment'));
+        return view('shipments.show', [
+            'shipment' => $shipment,
+            'map' => $shipment->mapPayload(),
+            'timeline' => $shipment->trackingEvents->sortByDesc('event_timestamp')->values(),
+            'thresholds' => app(\App\Services\SettingService::class)->delayThresholds(),
+        ]);
     }
 
-    /**
-     * Show the form for editing the specified shipment.
-     */
-    public function edit(Shipment $shipment): View
+    public function edit(Shipment $shipment): View|RedirectResponse
     {
         $this->authorize('update', $shipment);
 
-        $carriers = Carrier::where('is_active', true)->orderBy('name')->get();
-        $modes = TransportMode::cases();
-
-        return view('shipments.edit', compact('shipment', 'carriers', 'modes'));
+        return view('shipments.edit', [
+            'shipment' => $shipment,
+            'carriers' => Carrier::where('is_active', true)->orderBy('name')->get(),
+            'modes' => TransportMode::cases(),
+        ]);
     }
 
-    /**
-     * Update the specified shipment in storage.
-     */
     public function update(ShipmentUpdateRequest $request, Shipment $shipment): RedirectResponse
     {
-        $this->shipmentService->updateShipment($shipment, $request->validated());
+        $this->shipmentService->updateShipment($shipment, $request->validated(), $request->user());
 
         return redirect()
             ->route('shipments.show', $shipment)
             ->with('status', "Shipment #{$shipment->shipment_number} updated successfully.");
     }
 
-    /**
-     * Remove the specified shipment from storage.
-     */
-    public function destroy(Shipment $shipment): RedirectResponse
+    public function cancel(CancelShipmentRequest $request, Shipment $shipment): RedirectResponse
+    {
+        try {
+            $this->shipmentService->cancelShipment($shipment, $request->validated('reason'), $request->user());
+        } catch (ValidationException $e) {
+            return back()->with('error', collect($e->errors())->flatten()->first());
+        }
+
+        return redirect()
+            ->route('shipments.show', $shipment)
+            ->with('status', "Shipment #{$shipment->shipment_number} has been cancelled.");
+    }
+
+    public function destroy(Request $request, Shipment $shipment): RedirectResponse
     {
         $this->authorize('delete', $shipment);
 
-        $shipmentNumber = $shipment->shipment_number;
-        $this->shipmentService->deleteShipment($shipment);
+        try {
+            $this->shipmentService->deleteShipment($shipment, $request->user());
+        } catch (ValidationException $e) {
+            return back()->with('error', collect($e->errors())->flatten()->first());
+        }
 
         return redirect()
             ->route('shipments.index')
-            ->with('status', "Shipment #{$shipmentNumber} was deleted.");
+            ->with('status', "Shipment #{$shipment->shipment_number} was deleted.");
     }
 }

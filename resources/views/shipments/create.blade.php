@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Book New Shipment')
+@section('own_errors', '1')
 
 @section('content')
 <div class="py-8">
@@ -259,3 +260,4 @@
     }
 </script>
 @endpush
+

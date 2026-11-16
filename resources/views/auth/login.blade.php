@@ -8,7 +8,7 @@
     <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200/40 p-8 text-slate-800">
         <!-- Header -->
         <div class="text-center mb-6">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Sign in to CargoTrace</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Sign in to {{ config('cargotrace.brand') }}</h1>
             <p class="text-xs text-slate-500 mt-1">Access your shipment dashboard and tracking operations</p>
         </div>
 
@@ -59,7 +59,7 @@
                 </label>
             </div>
 
-            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#0B192C] hover:bg-slate-800 text-white font-semibold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
                 <span>Sign In to Dashboard</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -78,7 +78,7 @@
                     <span class="font-bold flex items-center gap-1">
                         <span class="w-2 h-2 rounded-full bg-purple-600"></span> Admin
                     </span>
-                    <span class="text-[10px] text-purple-600 truncate">Adinda Riskiani</span>
+                    <span class="text-[10px] text-purple-600 truncate">Wawa</span>
                 </button>
 
                 <button type="button" onclick="fillDemo('operator1@cargotrace.test', 'password123')"
@@ -111,7 +111,7 @@
         <p class="text-center text-xs text-slate-500 mt-5">
             New customer?
             <a href="{{ route('register') }}" class="font-semibold text-sky-600 hover:text-sky-700 hover:underline">
-                Create a CargoTrace account
+                Create a {{ config('cargotrace.brand') }} account
             </a>
         </p>
     </div>

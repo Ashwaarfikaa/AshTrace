@@ -10,9 +10,12 @@
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">International Ports & Air Hubs</h1>
                 <p class="text-xs text-slate-500 mt-1">Geocoded logistics checkpoints and UN/LOCODE international gateway terminals</p>
             </div>
-            <span class="text-xs font-bold bg-sky-50 text-sky-700 px-3 py-1.5 rounded-xl border border-sky-200">
-                {{ $locations->count() }} Registered Locations
-            </span>
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold bg-sky-50 text-sky-700 px-3 py-1.5 rounded-xl border border-sky-200">{{ $locations->count() }} Registered Locations</span>
+                @can('create', App\Models\Location::class)
+                    <a href="{{ route('locations.create') }}" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">+ New location</a>
+                @endcan
+            </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -26,6 +29,7 @@
                             <th class="py-3.5 px-4">Facility Type</th>
                             <th class="py-3.5 px-4">Coordinates (Lat, Lng)</th>
                             <th class="py-3.5 px-4 text-center">Origin / Dest Volumes</th>
+                            @can('create', App\Models\Location::class)<th class="py-3.5 px-4 text-right">Actions</th>@endcan
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -54,6 +58,12 @@
                                     <span class="text-slate-300">/</span>
                                     <span class="text-sky-600">{{ $loc->destination_shipments_count }} in</span>
                                 </td>
+                                @can('update', $loc)
+                                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                                        <a href="{{ route('locations.edit', $loc) }}" class="text-sky-600 font-semibold hover:underline">Edit</a>
+                                        <form method="POST" action="{{ route('locations.destroy', $loc) }}" class="inline" onsubmit="return confirm('Delete this location?')">@csrf @method('DELETE')<button class="ml-2 text-rose-600 font-semibold hover:underline">Delete</button></form>
+                                    </td>
+                                @endcan
                             </tr>
                         @endforeach
                     </tbody>
@@ -63,3 +73,4 @@
     </div>
 </div>
 @endsection
+

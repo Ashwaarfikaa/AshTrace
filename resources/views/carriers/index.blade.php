@@ -10,9 +10,12 @@
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">Freight Carrier Lines</h1>
                 <p class="text-xs text-slate-500 mt-1">Multi-modal maritime container lines, air cargo airlines, and intermodal drayage fleets</p>
             </div>
-            <span class="text-xs font-bold bg-sky-50 text-sky-700 px-3 py-1.5 rounded-xl border border-sky-200">
-                {{ $carriers->count() }} Active Carriers
-            </span>
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold bg-sky-50 text-sky-700 px-3 py-1.5 rounded-xl border border-sky-200">{{ $carriers->count() }} Carriers</span>
+                @can('create', App\Models\Carrier::class)
+                    <a href="{{ route('carriers.create') }}" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">+ New carrier</a>
+                @endcan
+            </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -48,9 +51,17 @@
                         <span>Active Consignments:</span>
                         <strong class="text-slate-800 font-bold">{{ $car->shipments_count }} Shipments</strong>
                     </div>
+                    @can('update', $car)
+                        <div class="mt-3 flex items-center gap-2 text-xs">
+                            <a href="{{ route('carriers.edit', $car) }}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">Edit</a>
+                            @if(! $car->is_active)<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 font-semibold">Inactive</span>@endif
+                            <form method="POST" action="{{ route('carriers.destroy', $car) }}" onsubmit="return confirm('Delete this carrier?')" class="ml-auto">@csrf @method('DELETE')<button class="px-3 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 font-semibold">Delete</button></form>
+                        </div>
+                    @endcan
                 </div>
             @endforeach
         </div>
     </div>
 </div>
 @endsection
+

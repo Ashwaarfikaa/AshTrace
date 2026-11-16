@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Edit Shipment ' . $shipment->shipment_number)
+@section('own_errors', '1')
 
 @section('content')
 <div class="py-8">
@@ -123,3 +124,4 @@
     </div>
 </div>
 @endsection
+
