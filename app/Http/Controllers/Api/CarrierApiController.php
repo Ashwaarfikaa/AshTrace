@@ -11,6 +11,8 @@ class CarrierApiController extends Controller
 {
     public function index(): JsonResponse
     {
+        $this->authorize('viewAny', Carrier::class);
+
         $carriers = Carrier::where('is_active', true)->orderBy('name')->get();
 
         return response()->json([
@@ -41,3 +43,4 @@ class CarrierApiController extends Controller
         ], 201);
     }
 }
+

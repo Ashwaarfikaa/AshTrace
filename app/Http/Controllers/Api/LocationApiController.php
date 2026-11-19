@@ -11,6 +11,8 @@ class LocationApiController extends Controller
 {
     public function index(): JsonResponse
     {
+        $this->authorize('viewAny', Location::class);
+
         $locations = Location::where('is_active', true)->orderBy('name')->get();
 
         return response()->json([
@@ -43,3 +45,4 @@ class LocationApiController extends Controller
         ], 201);
     }
 }
+

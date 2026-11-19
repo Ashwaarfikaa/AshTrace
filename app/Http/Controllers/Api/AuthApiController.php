@@ -72,7 +72,7 @@ class AuthApiController extends Controller
 
         $user = User::where('email', strtolower(trim($validated['email'])))->first();
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
+        if (! $user || ! Hash::check($validated['password'], $user->password) || ! $user->is_active) {
             return response()->json([
                 'success' => false,
                 'message' => 'The provided credentials do not match our records.',
