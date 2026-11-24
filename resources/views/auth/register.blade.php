@@ -8,8 +8,8 @@
     <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200/40 p-8 text-slate-800">
         <!-- Header -->
         <div class="text-center mb-6">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Create Customer Account</h1>
-            <p class="text-xs text-slate-500 mt-1">Get real-time tracking, ETA visibility, and status updates for your cargo</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ __('Create Customer Account') }}</h1>
+            <p class="text-xs text-slate-500 mt-1">{{ __('Get real-time tracking, ETA visibility, and status updates for your cargo') }}</p>
         </div>
 
         @if($errors->any())
@@ -29,7 +29,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                        Full Name *
+                        {{ __('Full Name *') }}
                     </label>
                     <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus
                         placeholder="John Doe"
@@ -38,7 +38,7 @@
 
                 <div>
                     <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                        Email Address *
+                        {{ __('Email Address *') }}
                     </label>
                     <input id="email" type="email" name="email" value="{{ old('email') }}" required
                         placeholder="john@company.com"
@@ -49,7 +49,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="company_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                        Company / Organization
+                        {{ __('Company / Organization') }}
                     </label>
                     <input id="company_name" type="text" name="company_name" value="{{ old('company_name') }}"
                         placeholder="Global Trading Ltd."
@@ -58,7 +58,7 @@
 
                 <div>
                     <label for="phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                        Phone / WhatsApp
+                        {{ __('Phone / WhatsApp') }}
                     </label>
                     <input id="phone" type="text" name="phone" value="{{ old('phone') }}"
                         placeholder="+62-812-XXXX-XXXX"
@@ -69,7 +69,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                        Password *
+                        {{ __('Password *') }}
                     </label>
                     <input id="password" type="password" name="password" required
                         placeholder="Min. 8 characters"
@@ -78,7 +78,7 @@
 
                 <div>
                     <label for="password_confirmation" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                        Confirm Password *
+                        {{ __('Confirm Password *') }}
                     </label>
                     <input id="password_confirmation" type="password" name="password_confirmation" required
                         placeholder="Repeat password"
@@ -88,7 +88,7 @@
 
             <div class="pt-2">
                 <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
-                    <span>Create Customer Account</span>
+                    <span>{{ __('Create Customer Account') }}</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                     </svg>
@@ -97,7 +97,7 @@
         </form>
 
         <p class="text-center text-xs text-slate-500 mt-5">
-            Already registered?
+            {{ __('Already registered?') }}
             <a href="{{ route('login') }}" class="font-semibold text-sky-600 hover:text-sky-700 hover:underline">
                 Sign in to your account
             </a>

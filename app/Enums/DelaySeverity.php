@@ -20,6 +20,16 @@ enum DelaySeverity: string
         };
     }
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::NONE => __('On Time'),
+            self::LOW => __('Low Delay (≤6h)'),
+            self::MEDIUM => __('Medium Delay (≤24h)'),
+            self::HIGH => __('High Delay (>24h)'),
+        };
+    }
+
     public function badgeClasses(): string
     {
         return match ($this) {

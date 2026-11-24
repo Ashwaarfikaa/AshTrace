@@ -8,8 +8,8 @@
     <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200/40 p-8 text-slate-800">
         <!-- Header -->
         <div class="text-center mb-6">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Sign in to {{ config('cargotrace.brand') }}</h1>
-            <p class="text-xs text-slate-500 mt-1">Access your shipment dashboard and tracking operations</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ __('Sign in to :brand', ['brand' => config('cargotrace.brand')]) }}</h1>
+            <p class="text-xs text-slate-500 mt-1">{{ __('Access your shipment dashboard and tracking operations') }}</p>
         </div>
 
         @if(session('status'))
@@ -34,7 +34,7 @@
 
             <div>
                 <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                    Email Address
+                    {{ __('Email Address') }}
                 </label>
                 <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
                     placeholder="name@company.com"
@@ -44,7 +44,7 @@
             <div>
                 <div class="flex items-center justify-between mb-1">
                     <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                        Password
+                        {{ __('Password') }}
                     </label>
                 </div>
                 <input id="password" type="password" name="password" required
@@ -55,12 +55,12 @@
             <div class="flex items-center justify-between text-sm">
                 <label class="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" name="remember" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 border-slate-300">
-                    <span class="text-xs text-slate-600">Remember my session</span>
+                    <span class="text-xs text-slate-600">{{ __('Remember my session') }}</span>
                 </label>
             </div>
 
             <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
-                <span>Sign In to Dashboard</span>
+                <span>{{ __('Sign In to Dashboard') }}</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                 </svg>
@@ -70,7 +70,7 @@
         <!-- 1-Click Demo Account Quick Fill (Crucial for live interview testing) -->
         <div class="mt-6 pt-5 border-t border-slate-200">
             <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center mb-2.5">
-                Quick Demo Accounts (1-Click Fill)
+                {{ __('Quick Demo Accounts (1-Click Fill)') }}
             </span>
             <div class="grid grid-cols-2 gap-2 text-xs">
                 <button type="button" onclick="fillDemo('admin@cargotrace.test', 'password123')"

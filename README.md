@@ -4,7 +4,8 @@ AshTrace is the brand name of this CargoTrace project (change it with `CARGOTRAC
 follow shipments from booking to delivery: a validated shipment lifecycle, an append-only tracking timeline, a map of the
 route, rule-based ETA / delay detection, exception management and an operational dashboard.
 
-> Final project for **Web Programming 2 (UAS)**. Demo data is synthetic but internally consistent (see [Demo data](#demo-data)).
+> Final project for **Web Programming 2 (UAS)**. Demo data is synthetic but internally consistent (see [Demo data](#demo-data)).  
+> 🇮🇩 **Dokumentasi Bahasa Indonesia & Panduan Sidang UAS**: Baca [README_ID.md](README_ID.md) untuk panduan lengkap instalasi, arsitektur, dan tanya jawab sidang kode.
 
 | | |
 |---|---|

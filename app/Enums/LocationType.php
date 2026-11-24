@@ -12,10 +12,10 @@ enum LocationType: string
     public function label(): string
     {
         return match ($this) {
-            self::PORT => 'Seaport Terminal',
-            self::AIRPORT => 'International Airport',
-            self::WAREHOUSE => 'Bonded Logistics Warehouse',
-            self::CITY => 'Metropolitan Distribution Hub',
+            self::PORT => __('Seaport Terminal'),
+            self::AIRPORT => __('International Airport'),
+            self::WAREHOUSE => __('Bonded Logistics Warehouse'),
+            self::CITY => __('Metropolitan Distribution Hub'),
         };
     }
 }

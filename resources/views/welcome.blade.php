@@ -29,27 +29,29 @@
 
                 <!-- Nav Items -->
                 <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-                    <a href="#services" class="hover:text-sky-700 transition">Services</a>
-                    <a href="#routes" class="hover:text-sky-700 transition">Trade Corridors</a>
-                    <a href="#architecture" class="hover:text-sky-700 transition">System Architecture</a>
-                    <a href="#demo" class="hover:text-sky-700 transition">Demo Accounts</a>
+                    <a href="#services" class="hover:text-sky-700 transition">{{ __('Services') }}</a>
+                    <a href="#routes" class="hover:text-sky-700 transition">{{ __('Trade Corridors') }}</a>
+                    <a href="#architecture" class="hover:text-sky-700 transition">{{ __('System Architecture') }}</a>
+                    <a href="#demo" class="hover:text-sky-700 transition">{{ __('Demo Accounts') }}</a>
                 </nav>
 
-                <!-- Auth Buttons -->
+                <!-- Auth Buttons & Language Switcher -->
                 <div class="flex items-center gap-3">
+                    @include('partials.language-switcher')
+
                     @auth
                         <a href="{{ route('dashboard') }}" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow transition flex items-center gap-2">
-                            <span>Open Dashboard</span>
+                            <span>{{ __('Open Dashboard') }}</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                             </svg>
                         </a>
                     @else
                         <a href="{{ route('login') }}" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-sky-700 transition">
-                            Sign In
+                            {{ __('Sign In') }}
                         </a>
                         <a href="{{ route('register') }}" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow transition">
-                            Get Started
+                            {{ __('Get Started') }}
                         </a>
                     @endauth
                 </div>
@@ -81,11 +83,11 @@
                 <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-200/80 gap-3">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-sky-600">{{ config('cargotrace.brand') }} Public Dispatch</span>
-                        <h2 class="text-lg font-bold text-slate-900">Track an International Shipment</h2>
+                        <h2 class="text-lg font-bold text-slate-900">{{ __('Track an International Shipment') }}</h2>
                     </div>
                     <div class="flex items-center gap-2 text-xs text-slate-500">
                         <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span>Live Global Hub Sync Active</span>
+                        <span>{{ __('Live Global Hub Sync Active') }}</span>
                     </div>
                 </div>
 
@@ -97,11 +99,11 @@
                             </svg>
                         </div>
                         <input id="publicTrackingInput" type="text"
-                            placeholder="Enter Shipment Number (e.g., CT-2026-000101, CT-2026-000102)"
+                            placeholder="{{ __('Enter Shipment Number (e.g., CT-2026-000101, CT-2026-000102)') }}"
                             class="w-full pl-11 pr-4 py-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm font-mono tracking-wider transition">
                     </div>
                     <button type="submit" class="px-8 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-                        <span>Search Shipment</span>
+                        <span>{{ __('Search Shipment') }}</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                         </svg>
@@ -109,7 +111,7 @@
                 </form>
 
                 <div class="mt-3 flex items-center gap-2 text-xs text-slate-500">
-                    <span>Example Tracking Numbers:</span>
+                    <span>{{ __('Example Tracking Numbers:') }}</span>
                     <button type="button" onclick="document.getElementById('publicTrackingInput').value='CT-2026-000101'" class="text-sky-600 hover:underline font-mono">CT-2026-000101</button>
                     <span>&bull;</span>
                     <button type="button" onclick="document.getElementById('publicTrackingInput').value='CT-2026-000102'" class="text-sky-600 hover:underline font-mono">CT-2026-000102</button>

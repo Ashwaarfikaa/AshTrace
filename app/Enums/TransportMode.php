@@ -11,9 +11,9 @@ enum TransportMode: string
     public function label(): string
     {
         return match ($this) {
-            self::SEA => 'Ocean / Maritime',
-            self::AIR => 'Air Freight',
-            self::ROAD => 'Intermodal Trucking',
+            self::SEA => __('Ocean / Maritime'),
+            self::AIR => __('Air Freight'),
+            self::ROAD => __('Intermodal Trucking'),
         };
     }
 

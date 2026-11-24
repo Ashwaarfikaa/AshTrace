@@ -25,6 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => EnsureUserIsActive::class,
         ]);
 
+        $middleware->web(append: [
+            \App\Http\Middleware\SetLocale::class,
+        ]);
+
         $middleware->append(SecurityHeaders::class);
 
         // Behind a reverse proxy / load balancer (VPS, Docker, PaaS) set TRUSTED_PROXIES=* so HTTPS and client IPs are detected.

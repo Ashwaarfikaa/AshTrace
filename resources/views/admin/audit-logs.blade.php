@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Audit Log')
+@section('title', __('Audit Log'))
 
 @section('content')
 <div class="py-8"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Audit log</h1>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ __('System Audit Log') }}</h1>
     <p class="text-xs text-slate-500 mt-1 mb-4">Who did what, when, and to which record. Entries are append-only.</p>
     <form method="GET" class="mb-4 grid grid-cols-2 lg:grid-cols-6 gap-2 text-xs">
         <input name="action" value="{{ request('action') }}" placeholder="Action prefix (e.g. shipment.)" class="py-2 px-3 rounded-xl border border-slate-300">
@@ -12,11 +12,11 @@
         <select name="entity_type" class="py-2 px-3 rounded-xl border border-slate-300 bg-white"><option value="">Any entity</option>@foreach($entityTypes as $t)<option @selected(request('entity_type') === $t)>{{ $t }}</option>@endforeach</select>
         <input type="date" name="date_from" value="{{ request('date_from') }}" class="py-2 px-3 rounded-xl border border-slate-300">
         <input type="date" name="date_to" value="{{ request('date_to') }}" class="py-2 px-3 rounded-xl border border-slate-300">
-        <button class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold">Filter</button>
+        <button class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold">{{ __('Apply Filters') }}</button>
     </form>
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
         <table class="w-full text-left text-xs text-slate-600">
-            <thead class="bg-slate-50 text-[10px] uppercase font-bold text-slate-400 tracking-wider"><tr><th class="py-3 px-4">Time (UTC)</th><th class="py-3 px-4">Actor</th><th class="py-3 px-4">Action</th><th class="py-3 px-4">Entity</th><th class="py-3 px-4">Description</th><th class="py-3 px-4">Changes</th></tr></thead>
+            <thead class="bg-slate-50 text-[10px] uppercase font-bold text-slate-400 tracking-wider"><tr><th class="py-3 px-4">{{ __('Time (UTC)') }}</th><th class="py-3 px-4">{{ __('Actor') }}</th><th class="py-3 px-4">{{ __('Action') }}</th><th class="py-3 px-4">{{ __('Entity') }}</th><th class="py-3 px-4">{{ __('Description') }}</th><th class="py-3 px-4">{{ __('Changes') }}</th></tr></thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse($logs as $log)
                     <tr class="align-top">

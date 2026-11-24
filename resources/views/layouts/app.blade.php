@@ -28,45 +28,47 @@
                         <div class="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center text-white font-black tracking-wider text-lg shadow-sm group-hover:bg-sky-400 transition">{{ config('cargotrace.brand_initials') }}</div>
                         <div class="flex flex-col">
                             <span class="font-bold tracking-tight text-lg text-slate-800 leading-tight">{{ config('cargotrace.brand') }}</span>
-                            <span class="text-[10px] text-sky-500 font-medium uppercase tracking-widest leading-none">Global Visibility</span>
+                            <span class="text-[10px] text-sky-500 font-medium uppercase tracking-widest leading-none">{{ __('Global Visibility') }}</span>
                         </div>
                     </a>
 
                     <!-- Desktop Nav Links -->
                     <nav class="hidden md:flex items-center gap-1">
                         <a href="{{ route('dashboard') }}" class="px-3 py-1.5 rounded-md text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-sky-100 text-sky-700 font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50' }} transition">
-                            Dashboard
+                            {{ __('Dashboard') }}
                         </a>
 
                         @auth
                             <a href="{{ route('shipments.index') }}" class="px-3 py-1.5 rounded-md text-sm font-medium {{ request()->routeIs('shipments.*') ? 'bg-sky-100 text-sky-700 font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50' }} transition">
-                                {{ Auth::user()->isCustomer() ? 'My Shipments' : 'Shipments' }}
+                                {{ Auth::user()->isCustomer() ? __('My Shipments') : __('Shipments') }}
                             </a>
 
                             @if(Auth::user()->canManageOperations())
                                 <a href="{{ route('carriers.index') }}" class="px-3 py-1.5 rounded-md text-sm font-medium {{ request()->routeIs('carriers.*') ? 'bg-sky-100 text-sky-700 font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50' }} transition">
-                                    Carriers
+                                    {{ __('Carriers') }}
                                 </a>
                                 <a href="{{ route('locations.index') }}" class="px-3 py-1.5 rounded-md text-sm font-medium {{ request()->routeIs('locations.*') ? 'bg-sky-100 text-sky-700 font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50' }} transition">
-                                    Hubs & Ports
+                                    {{ __('Hubs & Ports') }}
                                 </a>
                             @endif
 
                             @if(Auth::user()->isAdmin())
                                 @foreach(['admin.users.index' => ['Users', 'admin.users.*'], 'admin.settings.edit' => ['Settings', 'admin.settings.*'], 'admin.audit-logs.index' => ['Audit Log', 'admin.audit-logs.*']] as $r => [$label, $pattern])
-                                    <a href="{{ route($r) }}" class="px-3 py-1.5 rounded-md text-sm font-medium {{ request()->routeIs($pattern) ? 'bg-sky-100 text-sky-700 font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50' }} transition">{{ $label }}</a>
+                                    <a href="{{ route($r) }}" class="px-3 py-1.5 rounded-md text-sm font-medium {{ request()->routeIs($pattern) ? 'bg-sky-100 text-sky-700 font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50' }} transition">{{ __($label) }}</a>
                                 @endforeach
                             @endif
                         @endauth
                     </nav>
                 </div>
 
-                <!-- Right Side: User Profile & Role Badge -->
+                <!-- Right Side: User Profile & Role Badge & Language Switcher -->
                 <div class="flex items-center gap-3">
+                    @include('partials.language-switcher')
+
                     @auth
                         <!-- Notifications bell -->
                         @php $unread = Auth::user()->unreadNotifications()->count(); @endphp
-                        <a href="{{ route('notifications.index') }}" title="Notifications" class="relative p-2 text-slate-500 hover:text-sky-700 hover:bg-sky-50 rounded-lg transition">
+                        <a href="{{ route('notifications.index') }}" title="{{ __('Notifications') }}" class="relative p-2 text-slate-500 hover:text-sky-700 hover:bg-sky-50 rounded-lg transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/></svg>
                             @if($unread > 0)
                                 <span class="absolute -top-0.5 -right-0.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">{{ $unread > 99 ? '99+' : $unread }}</span>
@@ -96,15 +98,15 @@
                         <!-- Logout Form -->
                         <form method="POST" action="{{ route('logout') }}" class="inline">
                             @csrf
-                            <button type="submit" title="Sign out" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition" onclick="return confirm('Sign out of {{ config('cargotrace.brand') }}?')">
+                            <button type="submit" title="{{ __('Sign out') }}" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition" onclick="return confirm('{{ __('Sign out') }}?')">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                                 </svg>
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="text-sm text-slate-200 hover:text-white font-medium">Log In</a>
-                        <a href="{{ route('register') }}" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition">Register</a>
+                        <a href="{{ route('login') }}" class="text-sm text-slate-600 hover:text-sky-700 font-medium">{{ __('Log In') }}</a>
+                        <a href="{{ route('register') }}" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition">{{ __('Register') }}</a>
                     @endauth
                 </div>
             </div>

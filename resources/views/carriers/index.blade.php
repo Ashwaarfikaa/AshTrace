@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Logistics Carriers')
+@section('title', __('Carriers'))
 
 @section('content')
 <div class="py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between pb-6 border-b border-slate-200 mb-6">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Freight Carrier Lines</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ __('Freight Carrier Lines') }}</h1>
                 <p class="text-xs text-slate-500 mt-1">Multi-modal maritime container lines, air cargo airlines, and intermodal drayage fleets</p>
             </div>
             <div class="flex items-center gap-2">
-                <span class="text-xs font-bold bg-sky-50 text-sky-700 px-3 py-1.5 rounded-xl border border-sky-200">{{ $carriers->count() }} Carriers</span>
+                <span class="text-xs font-bold bg-sky-50 text-sky-700 px-3 py-1.5 rounded-xl border border-sky-200">{{ $carriers->count() }} {{ __('Carriers') }}</span>
                 @can('create', App\Models\Carrier::class)
-                    <a href="{{ route('carriers.create') }}" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">+ New carrier</a>
+                    <a href="{{ route('carriers.create') }}" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">{{ __('+ New carrier') }}</a>
                 @endcan
             </div>
         </div>
@@ -48,14 +48,14 @@
                     </div>
 
                     <div class="mt-6 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                        <span>Active Consignments:</span>
-                        <strong class="text-slate-800 font-bold">{{ $car->shipments_count }} Shipments</strong>
+                        <span>{{ __('Active Consignments:') }}</span>
+                        <strong class="text-slate-800 font-bold">{{ $car->shipments_count }} {{ __('Shipments') }}</strong>
                     </div>
                     @can('update', $car)
                         <div class="mt-3 flex items-center gap-2 text-xs">
-                            <a href="{{ route('carriers.edit', $car) }}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">Edit</a>
+                            <a href="{{ route('carriers.edit', $car) }}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">{{ __('Edit') }}</a>
                             @if(! $car->is_active)<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 font-semibold">Inactive</span>@endif
-                            <form method="POST" action="{{ route('carriers.destroy', $car) }}" onsubmit="return confirm('Delete this carrier?')" class="ml-auto">@csrf @method('DELETE')<button class="px-3 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 font-semibold">Delete</button></form>
+                            <form method="POST" action="{{ route('carriers.destroy', $car) }}" onsubmit="return confirm('{{ __('Delete this carrier?') }}')" class="ml-auto">@csrf @method('DELETE')<button class="px-3 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 font-semibold">{{ __('Delete') }}</button></form>
                         </div>
                     @endcan
                 </div>
@@ -64,4 +64,3 @@
     </div>
 </div>
 @endsection
-

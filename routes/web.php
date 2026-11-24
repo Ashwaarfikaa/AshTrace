@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExceptionController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\LocationGeocodeController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShipmentWeatherController;
@@ -26,6 +27,9 @@ use Illuminate\Support\Facades\Route;
 
 // Public landing page
 Route::get('/', fn () => view('welcome'))->name('home');
+
+// Language switcher (ID / EN)
+Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 
 // Guests only
 Route::middleware('guest')->group(function () {

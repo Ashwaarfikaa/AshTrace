@@ -14,12 +14,12 @@ enum ExceptionType: string
     public function label(): string
     {
         return match ($this) {
-            self::CUSTOMS_HOLD => 'Customs Hold',
-            self::WEATHER_DELAY => 'Weather Delay',
-            self::PORT_CONGESTION => 'Port Congestion',
-            self::DAMAGED => 'Cargo Damaged',
-            self::MISROUTED => 'Misrouted',
-            self::DOCUMENTATION_ISSUE => 'Documentation Issue',
+            self::CUSTOMS_HOLD => __('Customs Hold'),
+            self::WEATHER_DELAY => __('Weather Delay'),
+            self::PORT_CONGESTION => __('Port Congestion'),
+            self::DAMAGED => __('Cargo Damaged'),
+            self::MISROUTED => __('Misrouted'),
+            self::DOCUMENTATION_ISSUE => __('Documentation Issue'),
         };
     }
 }

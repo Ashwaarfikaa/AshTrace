@@ -59,12 +59,12 @@ enum ShipmentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::CREATED => 'Created (Draft)',
-            self::BOOKED => 'Booked & Scheduled',
-            self::PICKED_UP => 'Picked Up / Loaded',
-            self::IN_TRANSIT => 'In Transit',
-            self::DELIVERED => 'Delivered & Released',
-            self::CANCELLED => 'Cancelled',
+            self::CREATED => __('Created (Draft)'),
+            self::BOOKED => __('Booked & Scheduled'),
+            self::PICKED_UP => __('Picked Up / Loaded'),
+            self::IN_TRANSIT => __('In Transit'),
+            self::DELIVERED => __('Delivered & Released'),
+            self::CANCELLED => __('Cancelled'),
         };
     }
 

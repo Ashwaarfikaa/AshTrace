@@ -22,13 +22,16 @@
                 <div class="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center text-white font-black tracking-wider text-lg shadow-sm group-hover:bg-sky-400 transition">{{ config('cargotrace.brand_initials') }}</div>
                 <div class="flex flex-col">
                     <span class="font-bold tracking-tight text-lg text-slate-800 leading-tight">{{ config('cargotrace.brand') }}</span>
-                    <span class="text-[10px] text-sky-500 font-medium uppercase tracking-widest leading-none">Global Visibility</span>
+                    <span class="text-[10px] text-sky-500 font-medium uppercase tracking-widest leading-none">{{ __('Global Visibility') }}</span>
                 </div>
             </a>
 
-            <a href="{{ route('home') }}" class="text-sm font-medium text-slate-600 hover:text-sky-700 flex items-center gap-1 transition">
-                <span>&larr; Back to Home</span>
-            </a>
+            <div class="flex items-center gap-4">
+                @include('partials.language-switcher')
+                <a href="{{ route('home') }}" class="text-sm font-medium text-slate-600 hover:text-sky-700 flex items-center gap-1 transition">
+                    <span>&larr; {{ __('Back to Home') }}</span>
+                </a>
+            </div>
         </div>
     </header>
 
