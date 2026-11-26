@@ -116,6 +116,21 @@ class ShipmentService
                 'notes' => array_key_exists('notes', $data) ? $data['notes'] : $shipment->notes,
             ]);
 
+            if (array_key_exists('items', $data) && is_array($data['items'])) {
+                $shipment->items()->delete();
+                foreach ($data['items'] as $item) {
+                    if (! empty($item['description'])) {
+                        $shipment->items()->create([
+                            'description' => trim($item['description']),
+                            'quantity' => (int) ($item['quantity'] ?? 1),
+                            'weight_kg' => (float) ($item['weight_kg'] ?? 0),
+                            'hs_code' => $item['hs_code'] ?? null,
+                            'package_type' => $item['package_type'] ?? 'BOX',
+                        ]);
+                    }
+                }
+            }
+
             $this->audit->logChanges('shipment.updated', $shipment, "Shipment {$shipment->shipment_number} updated.", $actor);
 
             // Schedule changes move the delay baseline.

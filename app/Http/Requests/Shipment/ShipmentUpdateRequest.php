@@ -25,6 +25,12 @@ class ShipmentUpdateRequest extends FormRequest
             'expected_departure' => ['sometimes', 'required', 'date'],
             'expected_arrival' => ['sometimes', 'required', 'date'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'items' => ['sometimes', 'array'],
+            'items.*.description' => ['required_with:items', 'string', 'max:255'],
+            'items.*.quantity' => ['required_with:items', 'integer', 'min:1'],
+            'items.*.weight_kg' => ['required_with:items', 'numeric', 'min:0'],
+            'items.*.hs_code' => ['nullable', 'string', 'max:20'],
+            'items.*.package_type' => ['nullable', 'string', 'max:50'],
         ];
     }
 
