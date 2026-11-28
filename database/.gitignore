@@ -1,1 +1,3 @@
 *.sqlite*
+!seed_demo.sqlite
+

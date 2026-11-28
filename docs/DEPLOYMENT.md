@@ -56,6 +56,24 @@ App: http://localhost:8080. The container entrypoint runs migrations and starts 
 Set the same environment variables, build command `composer install --no-dev && npm ci && npm run build`, release command
 `php artisan migrate --force`, web root `public/`, and a scheduled job `php artisan schedule:run` every minute. Set `TRUSTED_PROXIES=*`.
 
+## D. Vercel (Serverless Deployment)
+
+The project includes ready-to-deploy configuration for Vercel:
+* `vercel.json` with `vercel-php@0.7.2` serverless runtime
+* `api/index.php` serverless bridge that prepares writable paths in `/tmp`
+* `.vercelignore` to keep builds fast and clean
+* Zero-setup pre-seeded SQLite fallback (`database/seed_demo.sqlite`) that copies to `/tmp/database.sqlite` automatically on Vercel if no external MySQL host is provided!
+
+### How to deploy to Vercel:
+1. Push your repository to GitHub.
+2. Go to [Vercel](https://vercel.com) and click **"Add New Project"** -> **"Import"** your GitHub repository.
+3. In **Environment Variables**, add:
+   * `APP_KEY`: Your generated 32-character key (run `php artisan key:generate --show` locally)
+   * `APP_NAME`: `CargoTrace`
+   * `APP_URL`: Your Vercel domain (e.g. `https://your-project.vercel.app`)
+   * *(Optional for remote MySQL)*: `DB_CONNECTION=mysql`, `DB_HOST=...`, `DB_PORT=3306`, `DB_DATABASE=...`, `DB_USERNAME=...`, `DB_PASSWORD=...`
+4. Click **Deploy**. Vercel will install dependencies, compile frontend assets with Vite, and launch your live application.
+
 ## Production checklist
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, unique `APP_KEY`
 - [ ] Database user is not root; `.env` is not in Git (`git ls-files | grep .env` shows only `.env.example`)

@@ -1,0 +1,8 @@
+/vendor
+/node_modules
+.env
+.env.*
+tests
+.git
+.github
+*.log

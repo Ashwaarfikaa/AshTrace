@@ -218,6 +218,35 @@ Berikut adalah ringkasan jawaban teknis atas pertanyaan yang sering diajukan dos
 
 ---
 
+## 🚀 Panduan Deployment ke Vercel (Online Serverless)
+
+Aplikasi telah dilengkapi konfigurasi bawaan siap deploy ke **Vercel** (`vercel.json`, `api/index.php`, `.vercelignore`, dan database demo bawaan).
+
+### Langkah Deploy ke Vercel:
+1. **Push repositori ke GitHub Anda**:
+   ```bash
+   git add .
+   git commit -m "feat: add Vercel serverless deployment config"
+   git push origin main
+   ```
+2. **Buka Dashboard Vercel** ([vercel.com](https://vercel.com)):
+   - Klik **"Add New..."** &rarr; **"Project"**.
+   - Pilih dan **"Import"** repositori GitHub proyek CargoTrace Anda.
+3. **Pengaturan Project & Environment Variables**:
+   - Framework Preset: **Other** (akan otomatis membaca `vercel.json`).
+   - Buka bagian **Environment Variables** dan tambahkan:
+     * `APP_KEY`: Masukkan key Laravel Anda (dapat diambil dari `.env` lokal atau jalankan `php artisan key:generate --show`).
+     * `APP_NAME`: `CargoTrace`
+     * `APP_URL`: URL Vercel Anda (contoh: `https://ash-trace.vercel.app`).
+     * *(Opsional jika memakai MySQL online seperti TiDB Cloud / Aiven / Supabase)*:
+       `DB_CONNECTION=mysql`, `DB_HOST=...`, `DB_PORT=3306`, `DB_DATABASE=...`, `DB_USERNAME=...`, `DB_PASSWORD=...`.
+     * *(Catatan)*: Jika variabel MySQL tidak diisi, aplikasi akan **otomatis menggunakan database pre-seeded SQLite bawaan** (`database/seed_demo.sqlite`) di `/tmp/database.sqlite` sehingga website langsung berjalan dengan seluruh data demo dan akun login tanpa setup database eksternal!
+4. **Klik Deploy**:
+   - Vercel akan otomatis mengompilasi CSS/JS (Vite) dan mengaktifkan fungsi serverless PHP (`vercel-php@0.7.2`).
+   - Setelah selesai, aplikasi langsung dapat diakses online melalui URL Vercel!
+
+---
+
 ## Akun Demo Cepat (1-Klik Login)
 
 Pada halaman login (`/login`), tersedia tombol 1-klik untuk langsung mengisi kredensial akun uji coba:
