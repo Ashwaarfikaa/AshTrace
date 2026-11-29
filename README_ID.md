@@ -235,15 +235,18 @@ Aplikasi telah dilengkapi konfigurasi bawaan siap deploy ke **Vercel** (`vercel.
 3. **Pengaturan Project & Environment Variables**:
    - Framework Preset: **Other** (akan otomatis membaca `vercel.json`).
    - Buka bagian **Environment Variables** dan tambahkan:
-     * `APP_KEY`: Masukkan key Laravel Anda (dapat diambil dari `.env` lokal atau jalankan `php artisan key:generate --show`).
+     * `APP_KEY`: Masukkan key Laravel Anda (dapat diambil dari `.env` lokal atau jalankan `php artisan key:generate --show`). Jika variabel ini tidak diisi, aplikasi memakai **demo key** bawaan agar tetap bisa dibuka (disarankan tetap mengisi `APP_KEY` sendiri untuk produksi).
      * `APP_NAME`: `CargoTrace`
      * `APP_URL`: URL Vercel Anda (contoh: `https://ash-trace.vercel.app`).
      * *(Opsional jika memakai MySQL online seperti TiDB Cloud / Aiven / Supabase)*:
        `DB_CONNECTION=mysql`, `DB_HOST=...`, `DB_PORT=3306`, `DB_DATABASE=...`, `DB_USERNAME=...`, `DB_PASSWORD=...`.
      * *(Catatan)*: Jika variabel MySQL tidak diisi, aplikasi akan **otomatis menggunakan database pre-seeded SQLite bawaan** (`database/seed_demo.sqlite`) di `/tmp/database.sqlite` sehingga website langsung berjalan dengan seluruh data demo dan akun login tanpa setup database eksternal!
 4. **Klik Deploy**:
-   - Vercel akan otomatis mengompilasi CSS/JS (Vite) dan mengaktifkan fungsi serverless PHP (`vercel-php@0.7.2`).
+   - Vercel akan otomatis mengompilasi CSS/JS (Vite) dan mengaktifkan fungsi serverless PHP (`vercel-php@0.7.4`).
    - Setelah selesai, aplikasi langsung dapat diakses online melalui URL Vercel!
+5. **Matikan Deployment Protection** (agar dosen/penguji bisa membuka tanpa login Vercel):
+   - Buka **Project Settings** &rarr; **Deployment Protection** &rarr; matikan **Vercel Authentication** untuk environment **Production**.
+   - Jika tidak dimatikan, pengunjung akan diarahkan ke halaman login Vercel, bukan ke aplikasi.
 
 ---
 

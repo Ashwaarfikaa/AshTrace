@@ -59,7 +59,7 @@ Set the same environment variables, build command `composer install --no-dev && 
 ## D. Vercel (Serverless Deployment)
 
 The project includes ready-to-deploy configuration for Vercel:
-* `vercel.json` with `vercel-php@0.7.2` serverless runtime
+* `vercel.json` with `vercel-php@0.7.4` serverless runtime
 * `api/index.php` serverless bridge that prepares writable paths in `/tmp`
 * `.vercelignore` to keep builds fast and clean
 * Zero-setup pre-seeded SQLite fallback (`database/seed_demo.sqlite`) that copies to `/tmp/database.sqlite` automatically on Vercel if no external MySQL host is provided!
@@ -68,11 +68,14 @@ The project includes ready-to-deploy configuration for Vercel:
 1. Push your repository to GitHub.
 2. Go to [Vercel](https://vercel.com) and click **"Add New Project"** -> **"Import"** your GitHub repository.
 3. In **Environment Variables**, add:
-   * `APP_KEY`: Your generated 32-character key (run `php artisan key:generate --show` locally)
+   * `APP_KEY`: Your generated 32-character key (run `php artisan key:generate --show` locally). If omitted, the demo deployment falls back to a built-in demo key so the site still boots — always set your own key for production.
    * `APP_NAME`: `CargoTrace`
    * `APP_URL`: Your Vercel domain (e.g. `https://your-project.vercel.app`)
    * *(Optional for remote MySQL)*: `DB_CONNECTION=mysql`, `DB_HOST=...`, `DB_PORT=3306`, `DB_DATABASE=...`, `DB_USERNAME=...`, `DB_PASSWORD=...`
 4. Click **Deploy**. Vercel will install dependencies, compile frontend assets with Vite, and launch your live application.
+5. Turn off **Project Settings → Deployment Protection → Vercel Authentication** for Production, otherwise visitors are redirected to the Vercel login page instead of the app.
+
+> Assets are served from `public/build` through `outputDirectory`, and every other request is rewritten to `api/index.php` (the PHP serverless function). Do not add a `routes` block alongside `rewrites` — Vercel rejects that combination.
 
 ## Production checklist
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, unique `APP_KEY`
