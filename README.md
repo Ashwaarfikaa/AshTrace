@@ -9,7 +9,7 @@ route, rule-based ETA / delay detection, exception management and an operational
 
 | | |
 |---|---|
-| **Live demo** | _add your deployed URL here_ |
+| **Live demo** | [https://ash-trace-tan.vercel.app](https://ash-trace-tan.vercel.app) |
 | **Demo accounts** | see [Demo accounts](#demo-accounts) |
 | **API docs** | [docs/API.md](docs/API.md) and [Postman collection](docs/postman/CargoTrace.postman_collection.json) |
 

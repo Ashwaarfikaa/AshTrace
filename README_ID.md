@@ -237,7 +237,7 @@ Aplikasi telah dilengkapi konfigurasi bawaan siap deploy ke **Vercel** (`vercel.
    - Buka bagian **Environment Variables** dan tambahkan:
      * `APP_KEY`: Masukkan key Laravel Anda (dapat diambil dari `.env` lokal atau jalankan `php artisan key:generate --show`). Jika variabel ini tidak diisi, aplikasi memakai **demo key** bawaan agar tetap bisa dibuka (disarankan tetap mengisi `APP_KEY` sendiri untuk produksi).
      * `APP_NAME`: `CargoTrace`
-     * `APP_URL`: URL Vercel Anda (contoh: `https://ash-trace.vercel.app`).
+     * `APP_URL`: URL Vercel Anda (contoh: `https://ash-trace-tan.vercel.app`).
      * *(Opsional jika memakai MySQL online seperti TiDB Cloud / Aiven / Supabase)*:
        `DB_CONNECTION=mysql`, `DB_HOST=...`, `DB_PORT=3306`, `DB_DATABASE=...`, `DB_USERNAME=...`, `DB_PASSWORD=...`.
      * *(Catatan)*: Jika variabel MySQL tidak diisi, aplikasi akan **otomatis menggunakan database pre-seeded SQLite bawaan** (`database/seed_demo.sqlite`) di `/tmp/database.sqlite` sehingga website langsung berjalan dengan seluruh data demo dan akun login tanpa setup database eksternal!
