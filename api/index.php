@@ -91,5 +91,19 @@ if (!getenv('APP_KEY') && empty($_ENV['APP_KEY']) && empty($_SERVER['APP_KEY']))
     $_SERVER['APP_KEY'] = $demoAppKey;
 }
 
-// Forward request to Laravel public/index.php
-require __DIR__ . '/../public/index.php';
+// Forward the request to the Laravel HTTP kernel. `public/index.php` is left
+// out of the Vercel upload (see `.vercelignore`): Vercel treats it as the
+// directory index for "/" and would serve the raw PHP source as a download
+// instead of running the app, so the bootstrap is inlined here.
+define('LARAVEL_START', microtime(true));
+
+if (file_exists($maintenance = __DIR__ . '/../storage/framework/maintenance.php')) {
+    require $maintenance;
+}
+
+require __DIR__ . '/../vendor/autoload.php';
+
+/** @var \Illuminate\Foundation\Application $app */
+$app = require_once __DIR__ . '/../bootstrap/app.php';
+
+$app->handleRequest(\Illuminate\Http\Request::capture());

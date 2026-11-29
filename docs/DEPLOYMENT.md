@@ -75,7 +75,7 @@ The project includes ready-to-deploy configuration for Vercel:
 4. Click **Deploy**. Vercel will install dependencies, compile frontend assets with Vite, and launch your live application.
 5. Turn off **Project Settings → Deployment Protection → Vercel Authentication** for Production, otherwise visitors are redirected to the Vercel login page instead of the app.
 
-> Assets are served from `public/build` through `outputDirectory`, and every other request is rewritten to `api/index.php` (the PHP serverless function). Do not add a `routes` block alongside `rewrites` — Vercel rejects that combination.
+> Assets are served from `public/build` through `outputDirectory`, and every other request is rewritten to `api/index.php` (the PHP serverless function). Do not add a `routes` block alongside `rewrites` — Vercel rejects that combination. `public/index.php` is excluded from the upload (`.vercelignore`) because Vercel would otherwise serve it as the static directory index for `/` and download the raw PHP file; `api/index.php` bootstraps Laravel itself.
 
 ## Production checklist
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, unique `APP_KEY`
