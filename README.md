@@ -13,6 +13,12 @@ route, rule-based ETA / delay detection, exception management and an operational
 | **Demo accounts** | see [Demo accounts](#demo-accounts) |
 | **API docs** | [docs/API.md](docs/API.md) and [Postman collection](docs/postman/CargoTrace.postman_collection.json) |
 
+## Screenshots
+
+![Login](docs/screenshots/login.png)
+
+![Dashboard](docs/screenshots/dashboard.png)
+
 ## The problem
 
 Shipment information is scattered, customers do not know where their cargo is, delays and exceptions are invisible until
